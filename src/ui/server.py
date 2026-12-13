@@ -28,9 +28,15 @@ from src.core.wifi_manager import WiFiRadarManager
 from src.core.ai_os_agent import AIOSAgent
 from src.core.onboarding_manager import OnboardingManager
 from src.core.ai_os_features import AIOSFeatureSuite
+from src.core.hub_reporter import report_error_to_hub
 from src.updater.ota_client import OTAUpdater
 
-app = FastAPI(title="AI OS Live Server", version="0.1.0")
+app = FastAPI(title="AI OS Live Server", version="2.1.0")
+
+@app.exception_handler(Exception)
+async def global_exception_handler(request: Request, exc: Exception):
+    report_error_to_hub(f"{request.method} {request.url.path}: {exc}", source="fastapi", exc=exc)
+    return JSONResponse({"status": "error", "message": "Sunucu hatası oluştu."}, status_code=500)
 
 # Çekirdek Servis Örnekleri
 sys_ctrl = SystemController()

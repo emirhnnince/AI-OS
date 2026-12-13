@@ -1,0 +1,8 @@
+{
+  "name": "ai-os",
+  "version": "2.1.0",
+  "private": true,
+  "scripts": {
+    "hub:sync": "node scripts/hub-sync.mjs"
+  }
+}

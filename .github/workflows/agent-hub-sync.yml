@@ -1,0 +1,34 @@
+name: Agent Hub Sync
+
+on:
+  push:
+    branches: [ main, master ]
+
+jobs:
+  sync-hub:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Collect repo files and notify emirhnnince.dev Agent Hub
+        env:
+          AGENT_HUB_ORIGIN: https://emirhnnince.dev
+          AGENT_HUB_PROJECT_ID: dbb01229776168df75
+          AGENT_HUB_TOKEN: ${{ secrets.AGENT_HUB_TOKEN }}
+        run: |
+          if [ -z "$AGENT_HUB_TOKEN" ]; then
+            echo "AGENT_HUB_TOKEN secret tanımlı değil, atlanıyor."
+            exit 0
+          fi
+          FILES_JSON=$(git ls-files | head -n 300 | jq -R . | jq -s .)
+          COMMIT_SHA=$(git rev-parse --short HEAD)
+          COMMIT_MSG=$(git log -1 --pretty=%s)
+          jq -n \
+            --arg event "github:${COMMIT_SHA}" \
+            --arg note "${COMMIT_MSG}" \
+            --arg branch "${GITHUB_REF_NAME}" \
+            --argjson files "${FILES_JSON}" \
+            '{ event: $event, files: $files, runSeoAudit: true, handoff: { agentName: "github-actions", branch: $branch, lastCommit: $event, note: $note } }' \
+          | curl -fsS -X POST "${AGENT_HUB_ORIGIN}/api/agent/hub/projects/${AGENT_HUB_PROJECT_ID}/sync" \
+              -H "Authorization: Bearer ${AGENT_HUB_TOKEN}" \
+              -H "Content-Type: application/json" \
+              -d @-

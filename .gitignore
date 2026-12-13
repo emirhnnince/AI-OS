@@ -3,9 +3,13 @@ __pycache__/
 *.pyo
 .venv/
 venv/
+.env.local
 .env
 data/users/
 data/memory/
+data/db/
+data/backups/
+build_artifacts/
 config/setup_state.json
 *.iso
 *.squashfs
